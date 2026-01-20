@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroAid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@0.378.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- PWA & Mobile Support -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NeuroAid">
+</head>
+
+<body class="antialiased text-gray-900">
+
+    <div class="min-h-screen">
+
+        <div id="page-loading" class="page flex items-center justify-center min-h-screen">
+            <div class="text-center p-8">
+                <i data-lucide="loader-circle" class="w-16 h-16 text-blue-600 mx-auto mb-6 animate-spin"></i>
+                <h1 class="text-3xl font-bold mb-2">NeuroAid</h1>
+                <p class="text-xl text-gray-600">Connecting to server...</p>
+            </div>
+        </div>
+
+        <div id="page-index" class="page hidden min-h-screen landing-gradient flex items-center justify-center p-6">
+            <div class="max-w-6xl w-full mx-auto hero-animate">
+                <!-- Branding Section -->
+                <div class="text-center mb-16">
+                    <div
+                        class="inline-flex items-center justify-center w-24 h-24 bg-white rounded-3xl shadow-2xl mb-8 brand-pulse border border-blue-50">
+                        <i data-lucide="brain-circuit" class="w-12 h-12 text-blue-600"></i>
+                    </div>
+                    <h1 class="text-6xl font-black text-gray-900 tracking-tighter mb-4">NeuroAid</h1>
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="h-px w-8 bg-blue-200"></span>
+                        <p class="text-sm font-black uppercase tracking-[0.3em] text-blue-600">Clinical & Assistive
+                            Intelligence</p>
+                        <span class="h-px w-8 bg-blue-200"></span>
+                    </div>
+                </div>
+
+                <!-- Portal Selection Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <!-- Patient Portal Card -->
+                    <button id="btn-show-patient-login"
+                        class="portal-card group relative bg-white p-10 rounded-[3rem] border border-gray-100 shadow-xl overflow-hidden text-left">
+                        <div
+                            class="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700">
+                        </div>
+
+                        <div
+                            class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white mb-8 shadow-lg shadow-blue-500/20 group-hover:rotate-12 transition-transform">
+                            <i data-lucide="heart-pulse" class="w-8 h-8"></i>
+                        </div>
+
+                        <h3 class="text-3xl font-black text-gray-900 mb-2">Patient Portal</h3>
+                        <p class="text-gray-500 font-medium leading-relaxed mb-6">Access your personal care plan, memory
+                            bank, and support tools.</p>
+
+                        <div class="flex items-center gap-2 text-blue-600 font-black text-sm uppercase tracking-widest">
+                            <span>Open Hub</span>
+                            <i data-lucide="chevron-right"
+                                class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- Professional Portal Card -->
+                    <a href="{{ url_for('auth.login') }}"
+                        class="portal-card group relative bg-gray-900 p-10 rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                        <div
+                            class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700">
+                        </div>
+
+                        <div
+                            class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-gray-900 mb-8 shadow-lg group-hover:-rotate-12 transition-transform">
+                            <i data-lucide="shield-check" class="w-8 h-8"></i>
+                        </div>
+
+                        <h3 class="text-3xl font-black text-white mb-2">Clinical Portal</h3>
+                        <p class="text-gray-400 font-medium leading-relaxed mb-6">Professional monitoring, cognitive
+                            analysis, and patient management.</p>
+
+                        <div
+                            class="mt-auto flex items-center gap-2 text-blue-400 font-black text-sm uppercase tracking-widest">
+                            <span>Provider Secure Login</span>
+                            <i data-lucide="chevron-right"
+                                class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Footer Accents -->
+                <div class="mt-20 flex flex-wrap justify-center gap-10 opacity-30">
+                    <div class="flex items-center gap-3 grayscale">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                        <span class="font-bold text-xs uppercase tracking-widest">Real-time Biometrics</span>
+                    </div>
+                    <div class="flex items-center gap-3 grayscale">
+                        <i data-lucide="brain" class="w-5 h-5"></i>
+                        <span class="font-bold text-xs uppercase tracking-widest">Cognitive Analysis</span>
+                    </div>
+                    <div class="flex items-center gap-3 grayscale">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                        <span class="font-bold text-xs uppercase tracking-widest">Hippa Compliant</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-login" class="page hidden landing-gradient items-center justify-center min-h-screen p-4">
+            <div
+                class="text-center bg-white/80 backdrop-blur-xl p-10 md:p-14 rounded-[3rem] shadow-2xl border border-white max-w-md w-full hero-animate">
+                <div
+                    class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mx-auto mb-8 shadow-inner">
+                    <i data-lucide="heart-pulse" class="w-10 h-10"></i>
+                </div>
+                <h1 class="text-4xl font-black text-gray-900 mb-3">Welcome Back</h1>
+                <p class="text-gray-500 font-medium mb-10 leading-relaxed">Enter your 6-digit Patient ID to securely
+                    access your care portal.</p>
+
+                <form id="patient-login-form" class="space-y-6">
+                    <div class="relative group">
+                        <input type="text" id="patient-id-input" placeholder="P-XXXXXX"
+                            class="w-full p-5 bg-gray-50 border-2 border-transparent rounded-2xl text-2xl text-center font-black uppercase tracking-widest text-blue-600 focus:border-blue-500 focus:bg-white transition-all outline-none">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white font-black py-5 rounded-2xl hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-500/20 active:scale-95 transition-all text-lg tracking-widest uppercase">
+                        Initialize Session
+                    </button>
+
+                    <button type="button" id="btn-patient-login-back"
+                        class="w-full py-4 text-gray-400 font-black text-xs uppercase tracking-[0.2em] hover:text-gray-900 transition-colors">
+                        ← Return to Selection
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="page-auth-wrapper"
+            class="page hidden landing-gradient flex items-center justify-center min-h-screen p-4">
+            <div
+                class="bg-white/90 backdrop-blur-2xl p-10 md:p-12 rounded-[3rem] shadow-2xl border border-white max-w-md w-full mx-auto hero-animate">
+                <div class="text-center mb-10">
+                    <div
+                        class="w-16 h-16 bg-gray-900 rounded-2xl flex items-center justify-center text-white mx-auto mb-6 shadow-xl">
+                        <i data-lucide="shield-check" class="w-8 h-8"></i>
+                    </div>
+                    <h1 class="text-3xl font-black text-gray-900 tracking-tight">Clinical Access</h1>
+                    <p class="text-xs font-black uppercase tracking-[0.3em] text-blue-600 mt-2">Authorized Personnel
+                        Only</p>
+                </div>
+
+                {% block content %}
+                <div class="pro-auth-content">
+                    {% if page_to_include == 'auth/login.html' %}
+                    {% include 'auth/login.html' %}
+                    {% elif page_to_include == 'auth/register.html' %}
+                    {% include 'auth/register.html' %}
+                    {% elif page_to_include == 'portal/add_patient.html' %}
+                    {% include 'portal/add_patient.html' %}
+                    {% endif %}
+                </div>
+                {% endblock %}
+            </div>
+        </div>
+
+        <div id="page-patient-dashboard" class="page hidden patient-page min-h-screen p-4 md:p-12">
+            <!-- Top Utility Bar -->
+            <div class="mb-6 flex flex-col md:flex-row items-center justify-between gap-4 animate-fade-in">
+                <div
+                    class="flex items-center gap-4 bg-white/40 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/60 shadow-sm">
+                    <div id="connection-status-dot" class="w-4 h-4 rounded-full bg-red-500 animate-pulse"></div>
+                    <span id="connection-status-text" class="text-xl font-bold text-gray-700">Connecting...</span>
+                    <button id="btn-force-reconnect"
+                        class="ml-2 p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div
+                        class="bg-white/40 backdrop-blur-md px-8 py-3 rounded-2xl border border-white/60 shadow-sm text-center">
+                        <span id="patient-time"
+                            class="text-4xl md:text-5xl font-black text-gray-900 tracking-tight">--:--</span>
+                    </div>
+                    <button id="btn-patient-logout"
+                        class="bg-red-100 text-red-600 p-4 rounded-2xl hover:bg-red-200 transition-all hover:scale-105 active:scale-95 shadow-sm">
+                        <i data-lucide="log-out" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Premium Greeting Section -->
+            <div class="mb-10 animate-fade-in">
+                <div
+                    class="glass-card premium-shadow p-8 rounded-[2.5rem] flex flex-col md:flex-row items-center justify-between gap-6 border border-white">
+                    <div class="flex items-center gap-6">
+                        <div
+                            class="w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-white shadow-lg animate-pulse">
+                            <i data-lucide="sun" class="w-12 h-12" id="greeting-icon"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl md:text-5xl font-black text-blue-900" id="greeting-text">Good Morning!
+                            </h2>
+                            <p class="text-xl md:text-2xl text-blue-700/70 font-bold mt-1" id="patient-date">Loading
+                                date...</p>
+                        </div>
+                    </div>
+
+                    <!-- Mood Tracker -->
+                    <div class="flex flex-col items-center md:items-end gap-3">
+                        <span class="text-xl font-black text-blue-900 uppercase tracking-widest">How are you
+                            feeling?</span>
+                        <div class="flex gap-4">
+                            <button
+                                class="mood-btn p-3 bg-white rounded-2xl shadow hover:scale-110 transition-all border-2 border-transparent hover:border-blue-400"
+                                data-mood="happy">
+                                <span class="text-3xl">😊</span>
+                            </button>
+                            <button
+                                class="mood-btn p-3 bg-white rounded-2xl shadow hover:scale-110 transition-all border-2 border-transparent hover:border-blue-400"
+                                data-mood="calm">
+                                <span class="text-3xl">😌</span>
+                            </button>
+                            <button
+                                class="mood-btn p-3 bg-white rounded-2xl shadow hover:scale-110 transition-all border-2 border-transparent hover:border-blue-400"
+                                data-mood="sad">
+                                <span class="text-3xl">😕</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+                <div class="flex flex-col gap-8">
+                    <div id="patient-schedule-ticker"
+                        class="glass-card premium-shadow p-8 rounded-[2rem] border-2 border-blue-50 animate-slide-up">
+                        <h2 class="text-3xl md:text-4xl font-black mb-6 flex items-center gap-3 text-blue-900">
+                            <i data-lucide="calendar-check" class="w-8 h-8 text-blue-500"></i>
+                            Today's Activity
+                            <span class="tts-btn"><i data-lucide="volume-2" class="w-8 h-8 text-blue-300"></i></span>
+                        </h2>
+                        <div id="patient-schedule-ticker-content" class="space-y-4">
+                            <p class="text-2xl text-gray-400 italic font-medium">No current event.</p>
+                        </div>
+                    </div>
+
+                    <div id="patient-med-ticker"
+                        class="glass-card premium-shadow p-8 rounded-[2rem] border-2 border-red-50 animate-slide-up"
+                        style="animation-delay: 100ms">
+                        <h2 class="text-3xl md:text-4xl font-black mb-6 flex items-center gap-3 text-red-900">
+                            <i data-lucide="pill" class="w-8 h-8 text-red-500"></i>
+                            Next Medication
+                            <span class="tts-btn"><i data-lucide="volume-2" class="w-8 h-8 text-red-300"></i></span>
+                        </h2>
+                        <div id="patient-med-ticker-content" class="space-y-4">
+                            <p class="text-2xl text-gray-400 italic font-medium">No medications scheduled.</p>
+                        </div>
+                    </div>
+
+                    <div id="patient-test-ticker"
+                        class="hidden glass-card premium-shadow p-8 rounded-[2rem] border-4 border-blue-500 cursor-pointer hover:bg-blue-50 transition-all animate-bounce">
+                        <div class="flex items-center gap-6">
+                            <div class="bg-blue-600 p-6 rounded-2xl text-white shadow-xl">
+                                <i data-lucide="brain" class="w-12 h-12"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl md:text-4xl font-black text-blue-900">Weekly Check-in!</h2>
+                                <p class="text-xl md:text-2xl text-blue-700 font-bold">It's time for your memory
+                                    check-in.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 md:gap-8 animate-slide-up" style="animation-delay: 200ms">
+                    <button id="btn-show-photos"
+                        class="patient-button bg-gradient-to-br from-blue-500 to-indigo-600 text-white premium-shadow hover:scale-[1.03] transition-all">
+                        <i data-lucide="album" class="w-14 h-14 md:w-16 md:h-16"></i>
+                        <span class="mt-2 text-2xl md:text-3xl font-black">My Photos</span>
+                    </button>
+                    <button id="btn-show-calls"
+                        class="patient-button bg-gradient-to-br from-green-500 to-emerald-600 text-white premium-shadow hover:scale-[1.03] transition-all">
+                        <i data-lucide="phone" class="w-14 h-14 md:w-16 md:h-16"></i>
+                        <span class="mt-2 text-2xl md:text-3xl font-black">Call Family</span>
+                    </button>
+                    <button id="btn-show-meds"
+                        class="patient-button bg-gradient-to-br from-red-500 to-red-700 text-white premium-shadow hover:scale-[1.03] transition-all">
+                        <i data-lucide="pill" class="w-14 h-14 md:w-16 md:h-16"></i>
+                        <span class="mt-2 text-2xl md:text-3xl font-black">My Meds</span>
+                    </button>
+                    <button id="btn-show-emergency"
+                        class="patient-button bg-gradient-to-br from-orange-500 to-red-600 text-white premium-shadow hover:scale-[1.03] transition-all">
+                        <i data-lucide="alert-triangle" class="w-14 h-14 md:w-16 md:h-16"></i>
+                        <span class="mt-4 text-2xl md:text-3xl font-black uppercase">Emergency</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-music" class="page hidden patient-page min-h-screen p-4 md:p-12">
+            <header class="mb-8 md:mb-12 flex items-center justify-between">
+                <h1 class="patient-header">Relaxing Music</h1>
+                <button
+                    class="btn-patient-back patient-button bg-gray-200 text-gray-800 hover:bg-gray-300 !p-4 !text-lg md:!p-6 md:!text-2xl">
+                    <i data-lucide="arrow-left" class="!w-6 !h-6 md:!w-10 md:!h-10"></i>
+                    Back
+                </button>
+            </header>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white p-8 rounded-3xl shadow-xl text-center">
+                    <i data-lucide="waves" class="w-20 h-20 text-blue-400 mx-auto mb-4"></i>
+                    <h2 class="text-3xl font-bold mb-4">Calm Waves</h2>
+                    <audio controls src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+                        class="w-full"></audio>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-xl text-center">
+                    <i data-lucide="trees" class="w-20 h-20 text-green-400 mx-auto mb-4"></i>
+                    <h2 class="text-3xl font-bold mb-4">Forest Rain</h2>
+                    <audio controls src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+                        class="w-full"></audio>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-test-questionnaire" class="page hidden patient-page min-h-screen p-4 md:p-12 bg-blue-50">
+            <header class="mb-8 md:mb-12 flex items-center justify-between">
+                <h1 class="patient-header">Memory Check-in
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-10 md:h-10"></i></span>
+                </h1>
+                <div class="text-2xl font-bold text-gray-600">
+                    Question <span id="test-q-number">1</span>/10
+                </div>
+            </header>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white p-6 md:p-12 rounded-3xl shadow-xl mb-8 text-center">
+                    <h2 id="test-question-text" class="text-3xl md:text-5xl font-bold mb-6 text-gray-800">
+                        Loading...
+                    </h2>
+                    <span class="tts-btn inline-block p-4 bg-gray-100 rounded-full mb-4 cursor-pointer">
+                        <i data-lucide="volume-2" class="w-8 h-8 md:w-12 md:h-12 text-blue-600"></i>
+                    </span>
+                </div>
+
+                <div id="test-options-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-emergency" class="page hidden patient-page min-h-screen p-4 md:p-12">
+            <header class="mb-8 md:mb-12 flex items-center justify-between">
+                <h1 class="patient-header">Emergency Info
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-10 md:h-10"></i></span>
+                </h1>
+                <button
+                    class="btn-patient-back patient-button bg-gray-200 text-gray-800 hover:bg-gray-300 !p-4 !text-lg md:!p-6 md:!text-2xl">
+                    <i data-lucide="arrow-left" class="!w-6 !h-6 md:!w-10 md:!h-10"></i>
+                    Back
+                </button>
+            </header>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6">My Medical Info
+                        <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-8 md:h-8"></i></span>
+                    </h2>
+                    <div id="patient-emergency-info" class="space-y-4 text-2xl md:text-3xl">
+                        <p><strong>Name:</strong> Loading...</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6">Emergency Contacts
+                        <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-8 md:h-8"></i></span>
+                    </h2>
+                    <div id="patient-emergency-contacts" class="space-y-6">
+                        <p class="text-xl text-gray-500">No contacts loaded.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-meds" class="page hidden patient-page min-h-screen p-4 md:p-12">
+            <header class="mb-8 md:mb-12 flex items-center justify-between">
+                <h1 class="patient-header">My Medications
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-10 md:h-10"></i></span>
+                </h1>
+                <button
+                    class="btn-patient-back patient-button bg-gray-200 text-gray-800 hover:bg-gray-300 !p-4 !text-lg md:!p-6 md:!text-2xl">
+                    <i data-lucide="arrow-left" class="!w-6 !h-6 md:!w-10 md:!h-10"></i>
+                    Back
+                </button>
+            </header>
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <h2 class="text-3xl md:text-5xl font-bold mb-6">Today's Log
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-8 md:h-8"></i></span>
+                </h2>
+                <div id="patient-med-log-list" class="space-y-6">
+                    <p class="text-xl text-gray-500">Loading medication log...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-test"
+            class="page hidden patient-page min-h-screen p-4 md:p-12 flex items-center justify-center">
+            <div class="text-center bg-white p-8 md:p-12 rounded-2xl shadow-lg max-w-2xl">
+                <i data-lucide="brain" class="w-24 h-24 md:w-32 md:h-32 text-blue-600 mx-auto mb-8"></i>
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Memory Check-in
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-8 h-8"></i></span>
+                </h1>
+                <p class="text-2xl md:text-3xl text-gray-700 mb-10">This is a short check-in for your doctor. Just try
+                    your best!
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6"></i></span>
+                </p>
+                <div class="flex flex-col gap-6">
+                    <button id="btn-start-test"
+                        class="patient-button bg-green-500 text-white hover:bg-green-600 !text-3xl md:!text-4xl !p-6 md:!p-8">
+                        <i data-lucide="play" class="!w-10 !h-10 md:!w-12 !h-12"></i>
+                        Start
+                    </button>
+                    <button
+                        class="btn-patient-back patient-button bg-gray-200 text-gray-800 hover:bg-gray-300 !text-2xl md:!text-3xl !p-5 md:!p-6">
+                        <i data-lucide="x" class="!w-8 !h-8 md:!w-10 !h-10"></i>
+                        Maybe Later
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-patient-photos" class="page hidden patient-page min-h-screen p-4 md:p-12">
+            <header class="mb-8 md:mb-12 flex items-center justify-between">
+                <h1 class="patient-header">My Photos
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-10 md:h-10"></i></span>
+                </h1>
+                <button
+                    class="btn-patient-back patient-button bg-gray-200 text-gray-800 hover:bg-gray-300 !p-4 !text-lg md:!p-6 md:!text-2xl">
+                    <i data-lucide="arrow-left" class="!w-6 !h-6 md:!w-10 md:!h-10"></i>
+                    Back
+                </button>
+            </header>
+            <div id="patient-photo-gallery" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                <p class="text-xl text-gray-500">No photos in your album yet.</p>
+            </div>
+        </div>
+
+        <div id="page-patient-calls" class="page hidden patient-page min-h-screen p-4 md:p-12">
+            <header class="mb-8 md:mb-12 flex items-center justify-between">
+                <h1 class="patient-header">Call Family
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6 md:w-10 md:h-10"></i></span>
+                </h1>
+                <button
+                    class="btn-patient-back patient-button bg-gray-200 text-gray-800 hover:bg-gray-300 !p-4 !text-lg md:!p-6 md:!text-2xl">
+                    <i data-lucide="arrow-left" class="!w-6 !h-6 md:!w-10 md:!h-10"></i>
+                    Back
+                </button>
+            </header>
+            <div id="patient-call-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10">
+                <p class="text-xl text-gray-500">No contacts have been added by your guardian yet.</p>
+            </div>
+        </div>
+
+        <div id="page-professional-dashboard" class="page hidden pro-portal-layout min-h-screen">
+            <nav class="pro-sidebar bg-gray-800 text-white p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <i data-lucide="brain-circuit" class="w-8 h-8 text-blue-400"></i>
+                    <span class="text-2xl font-bold">NeuroAid</span>
+                </div>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#"
+                            class="flex items-center gap-3 p-4 bg-blue-600/10 text-blue-400 rounded-2xl border border-blue-500/20 group transition-all">
+                            <i data-lucide="users" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                            <span class="font-bold tracking-tight">My Patients</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('auth.logout') }}"
+                            class="flex items-center gap-3 p-4 hover:bg-gray-700/50 rounded-2xl text-gray-400 hover:text-white transition-all group">
+                            <i data-lucide="log-out"
+                                class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
+                            <span class="font-bold tracking-tight">Log Out</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <nav class="pro-bottom-nav">
+                <a href="#" class="flex flex-col items-center p-2 text-white">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                    <span class="text-xs">Patients</span>
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="flex flex-col items-center p-2 text-gray-400">
+                    <i data-lucide="log-out" class="w-6 h-6"></i>
+                    <span class="text-xs">Log Out</span>
+                </a>
+            </nav>
+
+            <main class="pro-main-content p-6 md:p-12 bg-gray-50/50">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+                    <div>
+                        <h1 class="text-4xl font-black text-gray-900 tracking-tight leading-none mb-2">My Patients</h1>
+                        <p class="text-gray-500 font-medium">Monitoring <span id="stat-total-count"
+                                class="text-blue-600 font-bold">...</span> active profiles</p>
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <div class="relative flex-1 md:w-64">
+                            <i data-lucide="search"
+                                class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                            <input type="text" id="patient-search" placeholder="Search patients..."
+                                class="w-full pl-11 pr-4 py-3 bg-white border border-gray-100 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm font-medium">
+                        </div>
+                        <button id="btn-show-add-patient"
+                            class="bg-blue-600 text-white font-black px-6 py-3.5 rounded-2xl hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-2 shadow-lg">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            <span class="hidden sm:inline">Add Patient</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    <div
+                        class="glass-card-pro p-6 rounded-[2rem] border border-blue-100/50 relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-blue-400">Total</span>
+                        </div>
+                        <h3 id="stat-total-patients" class="text-3xl font-black text-gray-900 leading-none mb-1">...
+                        </h3>
+                        <p class="text-sm font-bold text-gray-400">Registered Patients</p>
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-500/5 rounded-full blur-2xl"></div>
+                    </div>
+
+                    <div
+                        class="glass-card-pro p-6 rounded-[2rem] border border-red-100/50 relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-2xl flex items-center justify-center text-red-600">
+                                <i data-lucide="alert-triangle" class="w-6 h-6 animate-pulse"></i>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-red-400">Alerts</span>
+                        </div>
+                        <h3 id="stat-active-alerts" class="text-3xl font-black text-gray-900 leading-none mb-1">...</h3>
+                        <p class="text-sm font-bold text-gray-400">Active Safety Breaches</p>
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-red-500/5 rounded-full blur-2xl"></div>
+                    </div>
+
+                    <div
+                        class="glass-card-pro p-6 rounded-[2rem] border border-green-100/50 relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center text-green-600">
+                                <i data-lucide="activity" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-green-400">Health</span>
+                        </div>
+                        <h3 id="stat-avg-adherence" class="text-3xl font-black text-gray-900 leading-none mb-1">...</h3>
+                        <p class="text-sm font-bold text-gray-400">Avg. Med Adherence</p>
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-green-500/5 rounded-full blur-2xl"></div>
+                    </div>
+
+                    <div
+                        class="glass-card-pro p-6 rounded-[2rem] border border-indigo-100/50 relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600">
+                                <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400">System</span>
+                        </div>
+                        <h3 id="stat-active-sync" class="text-3xl font-black text-gray-900 leading-none mb-1">...</h3>
+                        <p class="text-sm font-bold text-gray-400">Patients Live Syncing</p>
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-indigo-500/5 rounded-full blur-2xl"></div>
+                    </div>
+                </div>
+
+                <div id="professional-patient-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <p class="text-gray-500">Loading patients...</p>
+                </div>
+            </main>
+        </div>
+
+        <div id="page-professional-manage-patient" class="page hidden pro-portal-layout min-h-screen">
+            <nav class="pro-sidebar bg-gray-800 text-white p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <i data-lucide="brain-circuit" class="w-8 h-8 text-blue-400"></i>
+                    <span class="text-2xl font-bold">NeuroAid</span>
+                </div>
+                <ul>
+                    <li class="mb-4">
+                        <a href="#" id="btn-manage-back-to-dash"
+                            class="flex items-center gap-3 p-3 hover:bg-gray-700 rounded-lg text-lg text-gray-300">
+                            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                            All Patients
+                        </a>
+                    </li>
+                    <li class="mb-4">
+                        <a href="#" class="flex items-center gap-3 p-3 bg-gray-700 rounded-lg text-lg">
+                            <i data-lucide="user" class="w-6 h-6"></i>
+                            <span id="manage-patient-name-sidebar">...</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <nav class="pro-bottom-nav">
+                <a href="#" id="btn-manage-back-to-dash-mobile" class="flex flex-col items-center p-2 text-gray-400">
+                    <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                    <span class="text-xs">Back</span>
+                </a>
+                <a href="#" class="flex flex-col items-center p-2 text-white">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                    <span id="manage-patient-name-nav" class="text-xs">...</span>
+                </a>
+            </nav>
+
+            <main class="pro-main-content p-6 md:p-12 bg-gray-50/50">
+                <!-- Header Section -->
+                <div class="mb-10">
+                    <div class="flex items-center gap-6 mb-8">
+                        <button id="btn-manage-back-to-dash-header"
+                            class="w-14 h-14 bg-white rounded-3xl flex items-center justify-center text-gray-400 hover:text-blue-600 hover:shadow-xl transition-all border border-gray-100 shadow-sm group">
+                            <i data-lucide="arrow-left"
+                                class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
+                        </button>
+                        <div>
+                            <h1
+                                class="text-4xl font-black text-gray-900 tracking-tight leading-none mb-2 flex items-center gap-4">
+                                <span id="manage-patient-name-header">...</span>
+                                <span id="manage-patient-id-header"
+                                    class="text-sm font-black text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 italic transition-all hover:scale-105 cursor-default">#000000</span>
+                            </h1>
+                            <div class="flex items-center gap-2">
+                                <div class="flex -space-x-2 mr-2">
+                                    <div class="w-6 h-6 rounded-full border-2 border-white bg-blue-100"></div>
+                                    <div class="w-6 h-6 rounded-full border-2 border-white bg-indigo-100"></div>
+                                </div>
+                                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Secure
+                                    Live Session</span>
+                                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse ml-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Tabs: Separated with Gaps -->
+                    <div class="flex items-center gap-4 py-2 overflow-x-auto max-w-full no-scrollbar">
+                        <button id="btn-tab-info" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="info"></i> Info
+                        </button>
+                        <button id="btn-tab-location" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="map"></i> Location
+                        </button>
+                        <button id="btn-tab-geofence" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="framer"></i> Geofence
+                        </button>
+                        <button id="btn-tab-meds" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="pill"></i> Meds
+                        </button>
+                        <button id="btn-tab-schedule" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="calendar"></i> Schedule
+                        </button>
+                        <button id="btn-tab-photos" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="image"></i> Photos
+                        </button>
+                        <button id="btn-tab-reports" class="caregiver-tab-btn flex-shrink-0">
+                            <i data-lucide="file-text"></i> Reports
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-info" class="caregiver-tab-content hidden pro-content-grid lg:grid-cols-2">
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="brain"></i> Cognitive Baseline</h3>
+                        <div id="mri-report-content">
+                        </div>
+                    </div>
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="user-cog"></i> Patient Identity</h3>
+                        <div id="mri-patient-info" class="space-y-4 text-lg font-medium text-gray-700">
+                        </div>
+                        <button id="btn-edit-patient-info"
+                            class="mt-8 bg-gray-900 text-white font-black px-8 py-4 rounded-2xl hover:bg-blue-600 transition-all shadow-lg hover:shadow-blue-500/20 active:scale-95">
+                            Edit Identity Profile
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-location" class="caregiver-tab-content hidden">
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="map-pin"></i> Live Tracking</h3>
+                        <p class="mb-6 text-gray-500 font-bold uppercase tracking-widest text-xs">Last updated: <span
+                                id="location-timestamp" class="text-blue-600">Waiting for precise data...</span></p>
+                        <div id="map-location"
+                            class="w-full h-[500px] rounded-[2rem] bg-gray-50 border border-gray-100"></div>
+                    </div>
+                </div>
+
+                <div id="tab-geofence" class="caregiver-tab-content hidden">
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="shield-check"></i> Geofence Safety Perimeter</h3>
+                        <p class="mb-6">Monitoring status: <span id="geofence-status"
+                                class="font-black px-3 py-1 bg-gray-100 rounded-full text-xs uppercase tracking-tighter">UNKNOWN</span>.
+                        </p>
+                        <div id="map-geofence"
+                            class="w-full h-[450px] rounded-[2rem] bg-gray-50 flex items-center justify-center border border-gray-100">
+                            <p class="text-gray-400 font-bold">Initializing interactive safety map...</p>
+                        </div>
+                        <form id="geofence-form" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+                            <div class="space-y-2">
+                                <label for="geofence-radius-input"
+                                    class="text-xs font-black uppercase text-gray-400 tracking-widest px-1">Safe Radius
+                                    (meters)</label>
+                                <input type="number" id="geofence-radius-input" value="200" min="50" max="5000"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold text-lg">
+                            </div>
+                            <input type="hidden" id="geofence-lat">
+                            <input type="hidden" id="geofence-lng">
+                            <input type="hidden" id="geofence-radius">
+                            <button type="submit"
+                                class="bg-gray-900 text-white font-black p-4 rounded-2xl hover:bg-blue-600 transition-all shadow-lg hover:shadow-blue-500/20">
+                                Apply Safety Boundary
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="tab-meds" class="caregiver-tab-content hidden pro-content-grid lg:grid-cols-2">
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="plus-circle"></i> New Prescription</h3>
+                        <form id="medication-form" class="space-y-6">
+                            <div>
+                                <label
+                                    class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Medication
+                                    Name</label>
+                                <input type="text" id="med-name" placeholder="e.g., Atenolol"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label
+                                        class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Dose</label>
+                                    <input type="text" id="med-dose" placeholder="e.g., 25 mg"
+                                        class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                                </div>
+                                <div>
+                                    <label
+                                        class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Time</label>
+                                    <input type="time" id="med-time"
+                                        class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                                </div>
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-blue-600 text-white font-black py-4 rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-500/10 transition-all">Register
+                                Medication</button>
+                        </form>
+                    </div>
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="clipboard-check"></i> Today's Adherence</h3>
+                        <div id="medication-log-list" class="space-y-4">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-schedule" class="caregiver-tab-content hidden pro-content-grid lg:grid-cols-2">
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="calendar-plus"></i> New Activity</h3>
+                        <form id="schedule-form" class="space-y-6">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label
+                                        class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Planned
+                                        Time</label>
+                                    <input type="time" id="schedule-time"
+                                        class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                                </div>
+                                <div>
+                                    <label
+                                        class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Icon
+                                        Style</label>
+                                    <input type="text" id="schedule-icon" placeholder="e.g., sun, footsteps"
+                                        class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                                </div>
+                            </div>
+                            <div>
+                                <label
+                                    class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Activity
+                                    Label</label>
+                                <input type="text" id="schedule-activity" placeholder="e.g., Morning Walk"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                            </div>
+                            <div>
+                                <label
+                                    class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Location
+                                    Map Link</label>
+                                <input type="text" id="schedule-location" placeholder="https://maps.app.goo.gl/..."
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-gray-900 text-white font-black py-4 rounded-2xl hover:bg-blue-600 shadow-xl transition-all">Publish
+                                to Daily Schedule</button>
+                        </form>
+                    </div>
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="list-checks"></i> Timeline</h3>
+                        <div id="schedule-list" class="space-y-4">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-photos" class="caregiver-tab-content hidden pro-content-grid lg:grid-cols-2">
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="camera"></i> Memory Capsule</h3>
+                        <form id="photo-form" class="space-y-6">
+                            <div>
+                                <label
+                                    class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Memory
+                                    Title</label>
+                                <input type="text" id="photo-description" placeholder="e.g., Sarah's Wedding"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 font-bold">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label
+                                        class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Media
+                                        File</label>
+                                    <input type="file" id="photo-image"
+                                        class="w-full text-xs file:hidden p-4 bg-gray-50 rounded-2xl cursor-pointer font-bold border-2 border-dashed border-gray-100"
+                                        accept="image/*">
+                                </div>
+                                <div>
+                                    <label
+                                        class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2 block px-1">Audio
+                                        Story</label>
+                                    <input type="file" id="photo-audio"
+                                        class="w-full text-xs file:hidden p-4 bg-gray-50 rounded-2xl cursor-pointer font-bold border-2 border-dashed border-gray-100"
+                                        accept="audio/*">
+                                </div>
+                            </div>
+                            <button type="submit"
+                                class="w-full bg-blue-600 text-white font-black py-4 rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-500/10 transition-all">Save
+                                Memory</button>
+                        </form>
+                    </div>
+                    <div class="pro-card">
+                        <h3 class="pro-card-title"><i data-lucide="gallery-horizontal"></i> Memory Bank</h3>
+                        <div id="photo-list" class="grid grid-cols-2 gap-4">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-reports" class="caregiver-tab-content hidden space-y-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <h3 class="text-3xl font-black text-gray-900 tracking-tight"><i data-lucide="bar-chart-3"
+                                class="inline-block mr-2 text-blue-600"></i> Clinical Insights</h3>
+                        <button id="btn-trigger-test"
+                            class="bg-amber-100 text-amber-700 font-black px-6 py-3 rounded-2xl hover:bg-amber-200 transition-all flex items-center gap-2 border border-amber-200/50">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Trigger On-Demand Test
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" id="grid-reports">
+                        <div class="pro-card">
+                            <h4 class="text-xs font-black uppercase text-gray-400 tracking-widest mb-6">Cognitive Trends
+                            </h4>
+                            <div class="h-[300px] w-full">
+                                <canvas id="cognitive-progress-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="pro-card">
+                            <h4 class="text-xs font-black uppercase text-gray-400 tracking-widest mb-6">Med Adherence
+                            </h4>
+                            <div class="h-[300px] w-full">
+                                <canvas id="adherence-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="pro-card">
+                            <h4 class="text-xs font-black uppercase text-gray-400 tracking-widest mb-6">Discipline Score
+                            </h4>
+                            <div class="h-[300px] w-full">
+                                <canvas id="schedule-adherence-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="reports-content" class="pro-card">
+                        <p class="text-gray-400 font-bold text-center py-10">Select a data range to generate detailed
+                            clinical report...</p>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <div id="modal-med-reminder" class="modal hidden modal-overlay">
+            <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl text-center max-w-lg md:max-w-2xl w-full">
+                <i data-lucide="alarm-clock"
+                    class="w-24 h-24 md:w-32 md:h-32 text-red-500 mx-auto mb-8 animate-pulse"></i>
+                <h1 id="med-modal-title" class="text-4xl md:text-6xl font-bold mb-6">Time for Medicine!
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-8 h-8 md:w-10 md:h-10"></i></span>
+                </h1>
+                <p id="med-modal-desc" class="text-2xl md:text-4xl text-gray-700 mb-8">
+                    It's time for your <strong>...</strong>.
+                    <span class="tts-btn"><i data-lucide="volume-2" class="w-6 h-6"></i></span>
+                </p>
+                <img id="med-modal-img" src="https://placehold.co/150x150/EEE/333?text=Pill"
+                    class="w-24 h-24 md:w-32 md:h-32 rounded-full mx-auto mb-10 border-4 border-gray-200">
+                <div class="flex flex-col gap-6">
+                    <button id="btn-med-taken"
+                        class="patient-button bg-green-500 text-white hover:bg-green-600 !text-3xl md:!text-4xl !p-6 md:!p-8">
+                        <i data-lucide="check" class="!w-10 !h-10 md:!w-12 !h-12"></i>
+                        I've Taken This
+                    </button>
+                    <button id="btn-med-help"
+                        class="patient-button bg-gray-700 text-white hover:bg-gray-800 !text-2xl md:!text-3xl !p-5 md:!p-6">
+                        <i data-lucide="phone" class="!w-8 !h-8 md:!w-10 !h-10"></i>
+                        Ask for Help
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-edit-patient" class="modal hidden modal-overlay">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-lg w-full">
+                <h2 class="text-3xl font-bold mb-6">Edit Patient Info</h2>
+                <form id="edit-patient-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="edit-patient-name"
+                            class="mt-1 p-2 w-full border border-gray-300 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                        <input type="date" id="edit-patient-dob"
+                            class="mt-1 p-2 w-full border border-gray-300 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Blood Type</label>
+                        <input type="text" id="edit-patient-blood-type"
+                            class="mt-1 p-2 w-full border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Allergies</label>
+                        <textarea id="edit-patient-allergies"
+                            class="mt-1 p-2 w-full border border-gray-300 rounded-lg"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Conditions</label>
+                        <textarea id="edit-patient-conditions"
+                            class="mt-1 p-2 w-full border border-gray-300 rounded-lg"></textarea>
+                    </div>
+                    <div class="flex gap-4 mt-6">
+                        <button type="submit"
+                            class="flex-1 bg-blue-600 text-white font-medium px-6 py-3 rounded-lg hover:bg-blue-700">
+                            Save Changes
+                        </button>
+                        <button type="button" onclick="hideModal('modal-edit-patient')"
+                            class="flex-1 bg-gray-200 text-gray-800 font-medium px-6 py-3 rounded-lg hover:bg-gray-300">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="toast-container"></div>
+
+
+
+
+
+        <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+        <!-- Premium Onboarding Modal -->
+        <div id="modal-onboarding" class="modal hidden modal-overlay">
+            <div class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl max-w-2xl w-full relative overflow-hidden">
+                <!-- Progress Bar -->
+                <div class="absolute top-0 left-0 w-full h-2 bg-gray-100">
+                    <div id="onboarding-progress" class="h-full bg-blue-600 transition-all duration-500"
+                        style="width: 33.33%"></div>
+                </div>
+
+                <div class="flex justify-between items-center mb-8 mt-4">
+                    <h2 class="text-3xl font-bold text-gray-800">New Patient Onboarding</h2>
+                    <span id="onboarding-step-text"
+                        class="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Step 1 of 3</span>
+                </div>
+
+                <form id="onboarding-form" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    <!-- Step 1: Bio Data -->
+                    <div id="onboarding-step-1" class="onboarding-step space-y-6">
+                        <div class="text-center mb-6">
+                            <div
+                                class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="user-plus" class="w-8 h-8"></i>
+                            </div>
+                            <p class="text-gray-500 text-lg">Let's start with the basics. Who are we caring for today?
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                                <input type="text" name="full_name" placeholder="John Doe"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 text-lg"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Date of Birth</label>
+                                <input type="date" name="dob"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 text-lg"
+                                    required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Medical Context -->
+                    <div id="onboarding-step-2" class="onboarding-step hidden space-y-6">
+                        <div class="text-center mb-6">
+                            <div
+                                class="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="activity" class="w-8 h-8"></i>
+                            </div>
+                            <p class="text-gray-500 text-lg">Medical context helps us provide personalized safety
+                                alerts.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Blood Type</label>
+                                <select name="blood_type"
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 text-lg">
+                                    <option value="">Unknown</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Allergies</label>
+                                <input type="text" name="allergies" placeholder="Peanuts, Penicillin..."
+                                    class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 text-lg">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Primary Conditions</label>
+                            <textarea name="conditions" placeholder="Alzheimer's, Hypertension..."
+                                class="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 text-lg"
+                                rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Baseline (MRI Upload) -->
+                    <div id="onboarding-step-3" class="onboarding-step hidden space-y-6">
+                        <div class="text-center mb-6">
+                            <div
+                                class="w-16 h-16 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="brain" class="w-8 h-8"></i>
+                            </div>
+                            <p class="text-gray-500 text-lg">Upload an MRI scan to establish a cognitive baseline.</p>
+                        </div>
+                        <div class="relative group">
+                            <label id="mri-dropzone"
+                                class="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-3xl cursor-pointer bg-gray-50 hover:bg-blue-50 hover:border-blue-400 transition-all">
+                                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <i data-lucide="upload-cloud"
+                                        class="w-12 h-12 text-gray-400 mb-3 group-hover:text-blue-500"></i>
+                                    <p class="mb-2 text-sm text-gray-500 font-semibold">Click to upload or drag and drop
+                                    </p>
+                                    <p id="mri-filename-onboarding" class="text-xs text-gray-400 italic">NIfTI, PNG, or
+                                        JPG
+                                        (Max 50MB)</p>
+                                </div>
+                                <input type="file" name="mri_scan" id="input-mri-onboarding" class="hidden" required>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="flex items-center justify-between mt-10">
+                        <button type="button" id="btn-onboarding-prev"
+                            class="hidden text-gray-500 font-bold px-6 py-3 hover:text-gray-800 transition-colors">
+                            Back
+                        </button>
+                        <div class="flex-1"></div>
+                        <button type="button" id="btn-onboarding-next"
+                            class="bg-blue-600 text-white font-bold px-8 py-4 rounded-2xl shadow-xl hover:bg-blue-700 hover:-translate-y-1 transition-all active:scale-95">
+                            Next
+                        </button>
+                        <button type="submit" id="btn-onboarding-finish"
+                            class="hidden bg-green-600 text-white font-bold px-8 py-4 rounded-2xl shadow-xl hover:bg-green-700 hover:-translate-y-1 transition-all active:scale-95">
+                            Establish Baseline & Start
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading Overlay -->
+                <div id="onboarding-loading"
+                    class="hidden absolute inset-0 bg-white/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-center p-10">
+                    <div class="relative w-32 h-32 mb-8">
+                        <div class="absolute inset-0 border-8 border-blue-100 rounded-full"></div>
+                        <div
+                            class="absolute inset-0 border-8 border-blue-600 rounded-full border-t-transparent animate-spin">
+                        </div>
+                        <i data-lucide="brain-circuit"
+                            class="absolute inset-0 m-auto w-12 h-12 text-blue-600 animate-pulse"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Analyzing Behavioral Profile...</h3>
+                    <p class="text-gray-500">Our medical AI is establishing a cognitive baseline from the provided MRI
+                        data.
+                    </p>
+                    <div class="w-64 h-2 bg-gray-100 rounded-full mt-6 overflow-hidden">
+                        <div class="h-full bg-blue-600 animate-[loading_3s_ease-in-out_infinite]" style="width: 30%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+</body>
+
+</html>

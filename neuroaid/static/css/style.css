@@ -1,0 +1,550 @@
+/* --- Global Styles --- */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f3f4f6;
+    /* Light gray background */
+}
+
+/* Hide all pages/modals by default */
+.page,
+.modal {
+    display: none;
+    animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes scaleUp {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.animate-scale-up {
+    animation: scaleUp 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.premium-shadow {
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+}
+
+/* --- v4.0 PATIENT STYLES (Cognitive-Friendly) --- */
+.patient-page {
+    background-color: #f0f9ff;
+    /* Calming light blue */
+}
+
+.patient-button {
+    font-size: 1.75rem;
+    /* 28px - Mobile First */
+    font-weight: 700;
+    padding: 1.5rem;
+    /* 24px */
+    border-radius: 1.5rem;
+    /* 24px */
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.patient-button:hover,
+.patient-button:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    outline: none;
+}
+
+.patient-button i {
+    width: 3rem;
+    /* 48px */
+    height: 3rem;
+    /* 48px */
+    margin-bottom: 1rem;
+}
+
+.patient-header {
+    font-size: 2.5rem;
+    /* 40px - Mobile First */
+    font-weight: 800;
+    color: #1e3a8a;
+    /* Deep blue */
+}
+
+/* v4.0: Universal TTS Button Style */
+.tts-btn {
+    display: inline-block;
+    cursor: pointer;
+    color: #4b5563;
+    /* text-gray-600 */
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.tts-btn:hover {
+    color: #1d4ed8;
+    /* text-blue-700 */
+}
+
+/* v4.0: Medication Reminder Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 1rem;
+}
+
+/* --- v4.0 RESPONSIVE STYLES --- */
+@media (min-width: 768px) {
+
+    /* md breakpoint (tablets and up) */
+    .patient-button {
+        font-size: 2.25rem;
+        /* 36px */
+        padding: 2.5rem;
+        /* 40px */
+    }
+
+    .patient-button i {
+        width: 4rem;
+        /* 64px */
+        height: 4rem;
+        /* 64px */
+    }
+
+    .patient-header {
+        font-size: 4rem;
+        /* 64px */
+    }
+}
+
+/* --- Professional Portal Responsive Navigation --- */
+.pro-sidebar {
+    display: none;
+    /* Hidden by default on mobile */
+}
+
+.pro-bottom-nav {
+    display: flex;
+    /* Shown by default on mobile */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #1f2937;
+    /* bg-gray-800 */
+    z-index: 40;
+    justify-content: space-around;
+    padding: 0.5rem;
+    border-top: 1px solid #4b5563;
+}
+
+.pro-main-content {
+    /* Add padding to bottom to avoid nav */
+    padding-bottom: 80px;
+}
+
+@media (min-width: 768px) {
+
+    /* md breakpoint (tablets and up) */
+    .pro-sidebar {
+        display: block;
+        /* Show sidebar */
+        position: relative;
+        width: 16rem;
+        /* w-64 */
+        flex-shrink: 0;
+        /* Don't shrink the sidebar */
+    }
+
+    .pro-bottom-nav {
+        display: none;
+        /* Hide bottom nav */
+    }
+
+    .pro-main-content {
+        padding-bottom: 0;
+        flex: 1;
+    }
+
+    .pro-portal-layout {
+        display: flex;
+    }
+}
+
+/* --- Premium Professional UI Enhancements --- */
+.glass-card-pro {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+.patient-card-glow {
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.patient-card-glow:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.15);
+    border-color: rgba(37, 99, 235, 0.3);
+}
+
+.status-indicator {
+    position: relative;
+}
+
+.status-indicator::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    background: inherit;
+    opacity: 0.4;
+    animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping-slow {
+
+    75%,
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+.shimmer {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.centered-nav-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+}
+
+.caregiver-tab-btn {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    color: #64748b;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    padding: 0.75rem 1.25rem;
+    border-radius: 1.25rem;
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.caregiver-tab-btn i {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.3s ease;
+}
+
+.caregiver-tab-btn:hover {
+    color: #1e293b;
+    background-color: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.caregiver-tab-btn.active {
+    color: #ffffff !important;
+    background-color: #2563eb !important;
+    border-color: #2563eb;
+    box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+}
+
+/* Premium Content Surfaces */
+.pro-content-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.pro-card {
+    background: white;
+    border-radius: 2rem;
+    padding: 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s ease;
+}
+
+.pro-card:hover {
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.06);
+}
+
+.pro-card-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pro-card-title i {
+    color: #2563eb;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* Tab Animation */
+.caregiver-tab-content {
+    animation: slide-in-bottom 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes slide-in-bottom {
+    0% {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.glass-card-pro {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid white;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+/* Premium Toast System */
+#toast-container {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    pointer-events: none;
+}
+
+.premium-toast {
+    pointer-events: auto;
+    min-width: 320px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 1rem 1.25rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    animation: toast-slide-in 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+    position: relative;
+    overflow: hidden;
+}
+
+.premium-toast.leaving {
+    animation: toast-slide-out 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.toast-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.toast-success .toast-icon {
+    background: #ecfdf5;
+    color: #10b981;
+}
+
+.toast-error .toast-icon {
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.toast-info .toast-icon {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+.toast-content {
+    flex-grow: 1;
+}
+
+.toast-title {
+    font-weight: 800;
+    font-size: 0.875rem;
+    color: #1e293b;
+    margin-bottom: 0.125rem;
+}
+
+.toast-message {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+@keyframes toast-slide-in {
+    0% {
+        transform: translateX(100%) scale(0.9);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes toast-slide-out {
+    100% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* Skeleton Loaders */
+.skeleton {
+    background: #f1f5f9;
+    background: linear-gradient(90deg, #f1f5f9 25%, #f8fafc 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    border-radius: 0.75rem;
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Landing Page Specifics */
+.landing-gradient {
+    background: radial-gradient(circle at 0% 0%, rgba(37, 100, 235, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+        #f8fafc;
+}
+
+.hero-animate {
+    animation: hero-entrance 1.2s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes hero-entrance {
+    0% {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+        filter: blur(10px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.portal-card {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.portal-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.1);
+}
+
+.brand-pulse {
+    animation: brain-pulse 4s ease-in-out infinite;
+}
+
+@keyframes brain-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(37, 99, 235, 0));
+    }
+
+    50% {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 20px rgba(37, 99, 235, 0.2));
+    }
+}

@@ -1,0 +1,32 @@
+<form method="POST" action="{{ url_for('auth.register') }}" class="space-y-4">
+    {{ form.hidden_tag() }}
+    <div>
+        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+        {{ form.email(class="mt-1 p-3 w-full border border-gray-300 rounded-lg") }}
+        {% for error in form.email.errors %}
+            <span class="text-red-500 text-sm">{{ error }}</span>
+        {% endfor %}
+    </div>
+    <div>
+        <label for="role" class="block text-sm font-medium text-gray-700">Register as</label>
+        {{ form.role(class="mt-1 p-3 w-full border border-gray-300 rounded-lg") }}
+    </div>
+    <div>
+        <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+        {{ form.password(class="mt-1 p-3 w-full border border-gray-300 rounded-lg") }}
+    </div>
+    <div>
+        <label for="password2" class="block text-sm font-medium text-gray-700">Repeat Password</label>
+        {{ form.password2(class="mt-1 p-3 w-full border border-gray-300 rounded-lg") }}
+        {% for error in form.password2.errors %}
+            <span class="text-red-500 text-sm">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div>
+        {{ form.submit(class="w-full bg-gray-800 text-white font-medium px-6 py-3 rounded-lg hover:bg-gray-900 cursor-pointer text-lg") }}
+    </div>
+    <div class="text-center">
+        <a href="{{ url_for('auth.login') }}" class="text-sm text-blue-600 hover:underline">Already have an account? Log In</a>
+    </div>
+</form>

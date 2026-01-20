@@ -1,0 +1,82 @@
+<div class="pro-portal-layout min-h-screen">
+    <nav class="pro-sidebar bg-gray-800 text-white p-6">
+        <div class="flex items-center gap-3 mb-10">
+            <i data-lucide="brain-circuit" class="w-8 h-8 text-blue-400"></i>
+            <span class="text-2xl font-bold">NeuroAid</span>
+        </div>
+        <ul>
+            <li class="mb-4">
+                <a href="{{ url_for('routes.professional_dashboard') }}" class="flex items-center gap-3 p-3 hover:bg-gray-700 rounded-lg text-lg text-gray-300">
+                    <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                    All Patients
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <nav class="pro-bottom-nav">
+        <a href="{{ url_for('routes.professional_dashboard') }}" class="flex flex-col items-center p-2 text-gray-400">
+            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+            <span class="text-xs">Back</span>
+        </a>
+    </nav>
+
+    <main class="pro-main-content p-4 md:p-10 bg-gray-100">
+        <h1 class="text-3xl md:text-4xl font-bold mb-8">Add New Patient (Onboarding)</h1>
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg max-w-4xl mx-auto">
+            
+            <form method="POST" action="{{ url_for('routes.add_patient') }}" enctype="multipart/form-data" class="space-y-8">
+                {{ form.hidden_tag() }}
+                <div class="border-b border-gray-200 pb-6">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">Patient Information</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ form.full_name.label }}</label>
+                            {{ form.full_name(class="mt-1 p-2 w-full border border-gray-300 rounded-lg") }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ form.dob.label }}</label>
+                            {{ form.dob(class="mt-1 p-2 w-full border border-gray-300 rounded-lg") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-b border-gray-200 pb-6">
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">Medical History</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ form.blood_type.label }}</label>
+                            {{ form.blood_type(class="mt-1 p-2 w-full border border-gray-300 rounded-lg") }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ form.allergies.label }}</lebel>
+                            {{ form.allergies(class="mt-1 p-2 w-full border border-gray-300 rounded-lg") }}
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700">{{ form.conditions.label }}</label>
+                            {{ form.conditions(class="mt-1 p-2 w-full border border-gray-300 rounded-lg") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-4">Cognitive Baseline (Objective 1)</h2>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">{{ form.mri_scan.label }}</label>
+                        {{ form.mri_scan(class="mt-1 p-2 w-full border border-gray-300 rounded-lg") }}
+                        {% for error in form.mri_scan.errors %}
+                            <span class="text-red-500 text-sm">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-4 pt-4">
+                    <a href="{{ url_for('routes.professional_dashboard') }}" class="bg-gray-200 text-gray-800 font-medium px-6 py-3 rounded-lg hover:bg-gray-300">
+                        Cancel
+                    </a>
+                    {{ form.submit(class="bg-blue-600 text-white font-medium px-6 py-3 rounded-lg hover:bg-blue-700 cursor-pointer") }}
+                </div>
+            </form>
+        </div>
+    </main>
+</div>

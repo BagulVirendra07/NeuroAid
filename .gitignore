@@ -1,0 +1,17 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Jupyter/Notebook history files
+.ipynb_checkpoints/
+
+# Any sensitive configuration files (if applicable)
+# config.ini

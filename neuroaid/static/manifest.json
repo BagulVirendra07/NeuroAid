@@ -1,0 +1,17 @@
+{
+  "name": "NeuroAid Clinical",
+  "short_name": "NeuroAid",
+  "description": "Premium Clinical & Assistive Intelligence for Neuro-Rehabilitation.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/static/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
